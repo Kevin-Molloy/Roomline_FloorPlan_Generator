@@ -1,0 +1,31 @@
+digraph UC {
+  rankdir=LR; fontname="Arial"; nodesep=0.35; ranksep=1.1;
+  node [fontname="Arial", fontsize=11];
+  edge [fontname="Arial", fontsize=9, arrowhead=none];
+  User [label="User\n(builder, architect,\nreal estate professional,\nhomeowner)", shape=box, style="rounded,filled", fillcolor="#DCE6F1"];
+  Dev [label="Developer", shape=box, style="rounded,filled", fillcolor="#E2EFDA"];
+  subgraph cluster_sys { label="Smart Floor Plan Generation (Android app)"; style="rounded"; color="#555555"; fontsize=12;
+    node [shape=ellipse, style=filled, fillcolor="#FFFFFF"];
+    uc1 [label="Capture wall photo"];
+    uc2 [label="Include reference object\n(A4 paper, card)"];
+    uc3 [label="Generate to-scale\nblueprint"];
+    uc4 [label="Detect walls, doors,\nwindows"];
+    uc5 [label="Calibrate scale"];
+    uc6 [label="Edit blueprint\n(select, resize, rotate)"];
+    uc7 [label="Correct scale manually"];
+    uc8 [label="Export PDF / SVG / DXF"];
+  }
+  subgraph cluster_ml { label="Offline ML pipeline"; style="rounded"; color="#555555"; fontsize=12;
+    node [shape=ellipse, style=filled, fillcolor="#FFFFFF"];
+    d1 [label="Prepare floor plan\ndatasets"];
+    d2 [label="Convert ZInD panoramas\nto perspective views"];
+    d3 [label="Train, fine-tune and\nexport .tflite models"];
+  }
+  User -> uc1; User -> uc3; User -> uc6; User -> uc8;
+  Dev -> d1; Dev -> d2; Dev -> d3;
+  uc1 -> uc2 [style=dashed, arrowhead=open, label="«include»"];
+  uc3 -> uc4 [style=dashed, arrowhead=open, label="«include»"];
+  uc3 -> uc5 [style=dashed, arrowhead=open, label="«include»"];
+  uc7 -> uc5 [style=dashed, arrowhead=open, label="«extend»"];
+  d3 -> uc4 [style=dashed, arrowhead=open, label="models used by"];
+}

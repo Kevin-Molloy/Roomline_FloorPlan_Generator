@@ -1,0 +1,18 @@
+sequenceDiagram
+    actor User
+    participant CAP as Capture and<br/>Preprocess
+    participant INF as TFLite<br/>Inference
+    participant SC as Scale<br/>Estimator
+    participant VEC as Vectorization<br/>Engine
+    participant ED as Interactive<br/>Editor
+    participant EXP as Export<br/>Engine
+    User->>CAP: Photo of wall + reference object
+    CAP->>INF: Preprocessed image
+    INF-->>VEC: Mask and classes
+    CAP->>SC: Reference object
+    SC-->>VEC: Pixel-to-metre ratio
+    VEC->>ED: Planar graph
+    User->>ED: Select, resize, rotate
+    ED->>ED: Constraint solve, re-render
+    User->>EXP: Choose format
+    EXP-->>User: PDF, SVG or DXF

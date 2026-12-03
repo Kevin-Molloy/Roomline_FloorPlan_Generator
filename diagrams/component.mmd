@@ -1,0 +1,42 @@
+flowchart TD
+    %% Subgraphs for Organization
+    subgraph Offline["Offline ML Training Pipeline (Python)"]
+        D1[CubiCasa5K & Kaggle Data] -->|Pre-train| ML1(U-Net & ResNet)
+        D2[ZInD Panoramas] -->|py360convert| D3[Perspective Images]
+        D3 -->|Fine-tune| ML1
+        ML1 -->|Export & Quantize| TFLite[.tflite Models]
+    end
+
+    subgraph App["Android Application (On-Device)"]
+        %% Input Phase
+        CAM[CameraX API] -->|Raw Image| CV[OpenCV Preprocessing]
+        
+        %% Inference Phase
+        CV -->|Processed Image| TFL[TF Lite Interpreter]
+        TFLite -.->|Loads Models| TFL
+        TFL -->|Segmentation Mask| U-NET(U-Net)
+        TFL -->|Classification| RES(ResNet-50)
+        
+        %% Scale Phase
+        CV -->|Reference Object| SCALE[Scale Estimator Logic]
+        SCALE -->|Pixel-to-Meter Ratio| VEC
+        
+        %% Vectorization Phase
+        U-NET --> VEC[Vectorization Engine]
+        RES --> VEC
+        VEC -->|Planar Graph| EDITOR[Interactive Editor & Constraint Solver]
+        
+        %% Output Phase
+        EDITOR --> EXPORT[Export Engine]
+        EXPORT --> OUT1[PDF]
+        EXPORT --> OUT2[SVG / DXF]
+    end
+
+    %% Styling
+    classDef ml fill:#f9f,stroke:#333,stroke-width:2px;
+    classDef app fill:#bbf,stroke:#333,stroke-width:2px;
+    classDef out fill:#bfb,stroke:#333,stroke-width:2px;
+    
+    class D1,D2,D3,ML1,TFLite ml;
+    class CAM,CV,TFL,U-NET,RES,SCALE,VEC,EDITOR app;
+    class EXPORT,OUT1,OUT2 out;
